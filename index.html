@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Spicy Media Generator — Images</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff2f7; --panel:#ffffff; --panel2:#ffe7f1; --ink:#3d1630; --muted:#7a4a66;
+  --pink:#e83e8c; --pink-deep:#c2185b; --blue:#1599bd; --blue-soft:#e2f4fa;
+  --line:#f3c3d9; --gold:#b8860b; --gold-soft:#fdf6e3; --shadow:0 6px 24px rgba(194,24,91,.13);
+  --btn-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1d0f1c; --panel:#2b1730; --panel2:#3a1e40; --ink:#ffe9f4; --muted:#d9a9c6;
+    --pink:#ff6fae; --pink-deep:#ff8fbe; --blue:#4fc3e3; --blue-soft:#17384a;
+    --line:#55294f; --gold:#e8c15a; --gold-soft:#332813; --shadow:0 6px 24px rgba(0,0,0,.45);
+    --btn-ink:#2b0f22;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px; line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+main{max-width:1060px;margin:0 auto;padding:18px 14px 56px}
+h1,h2,h3{font-family:"Baloo 2","Nunito",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,6vw,44px);font-weight:800}
+h1 .b{color:var(--blue)} h1 .p{color:var(--pink)}
+h2{font-size:clamp(22px,4.5vw,28px);font-weight:800;margin-bottom:6px}
+h3{font-size:19px;font-weight:700}
+p{margin:8px 0}
+.lede{font-size:16px;color:var(--muted);max-width:46em}
+
+/* Status & backup strip */
+.status-bar{
+  margin-top:14px; background:var(--blue-soft); border:2px solid var(--blue);
+  border-radius:16px; padding:12px 14px; font-size:15px; line-height:1.45;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+}
+.status-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:13px; font-weight:800; letter-spacing:.03em; text-transform:uppercase;
+  background:var(--panel); color:var(--blue); border:2px solid var(--blue);
+  border-radius:999px; padding:4px 12px;
+}
+.backup-bar{
+  margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;
+}
+.backup-bar .btn, .backup-bar .file-btn{flex:1 1 160px}
+
+.confirm-box{
+  display:none; margin-top:12px; background:var(--gold-soft);
+  border:2px solid var(--gold); border-radius:16px; padding:14px;
+}
+.confirm-box.show{display:block}
+.confirm-box strong{color:var(--ink)}
+
+/* Piece navigation tabs */
+.piece-nav{
+  display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 14px;
+  position:sticky; top:8px; z-index:20;
+  background:var(--bg); padding:8px 0;
+}
+.piece-tab{
+  flex:1 1 auto; min-height:48px; padding:9px 14px;
+  border-radius:999px; border:2px solid var(--line);
+  background:var(--panel); color:var(--ink);
+  font:inherit; font-size:15px; font-weight:800; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  box-shadow:var(--shadow);
+}
+.piece-tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.piece-tab[aria-selected="true"]{
+  background:var(--pink); border-color:var(--pink-deep); color:var(--btn-ink);
+}
+
+/* Panels & cards */
+.panel{display:none}
+.panel.active{display:block}
+.card{
+  background:var(--panel); border:2px solid var(--line);
+  border-radius:20px; padding:18px; box-shadow:var(--shadow); margin-top:12px;
+}
+.card.gold{background:var(--gold-soft); border-color:var(--gold)}
+.tag{
+  display:inline-block; align-self:flex-start;
+  font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+  background:var(--panel2); color:var(--pink-deep); border-radius:999px;
+  padding:4px 12px; margin-bottom:8px;
+}
+@media (prefers-color-scheme: dark){ .tag{color:var(--pink)} }
+.tag.blue{background:var(--blue-soft); color:var(--blue)}
+.tag.gold{background:var(--gold-soft); color:var(--gold)}
+
+label.field-label{display:block;font-weight:800;margin:14px 0 6px}
+textarea,input[type="text"],select{
+  width:100%; font:inherit; color:var(--ink); background:var(--panel);
+  border:2px solid var(--line); border-radius:12px; padding:11px 12px; min-height:48px;
+}
+textarea:focus,input[type="text"]:focus,select:focus{outline:3px solid var(--blue);outline-offset:1px}
+textarea{resize:vertical; line-height:1.5}
+
+.row{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+.row .btn, .row .file-btn{flex:1 1 150px}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:11px 18px; border-radius:999px; border:2px solid var(--pink-deep);
+  background:var(--pink); color:var(--btn-ink); font:inherit; font-weight:800;
+  cursor:pointer; text-decoration:none; text-align:center;
+  touch-action:manipulation;
+}
+.btn:active{transform:translateY(1px)}
+.btn.blue{background:var(--blue); border-color:var(--blue)}
+.btn.ghost{background:transparent; color:var(--pink-deep); border-color:var(--pink)}
+@media (prefers-color-scheme: dark){ .btn.ghost{color:var(--pink)} }
+.btn.small{min-height:44px; padding:8px 14px; font-size:15px}
+.btn:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+
+.file-btn{
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  min-height:48px; padding:11px 18px; border-radius:999px;
+  border:2px solid var(--pink); background:transparent; color:var(--pink-deep);
+  font:inherit; font-weight:800; cursor:pointer; overflow:hidden; text-align:center;
+}
+@media (prefers-color-scheme: dark){ .file-btn{color:var(--pink)} }
+.file-btn.blue{border-color:var(--blue); background:var(--blue); color:var(--btn-ink)}
+.file-btn input[type="file"]{
+  position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;
+}
+
+.section-split{
+  margin-top:20px; padding-top:16px; border-top:2px solid var(--line);
+}
+.count{font-size:14px; color:var(--muted); font-weight:700; margin:6px 0 0}
+
+/* Saved prompts list */
+.saved-list{display:flex; flex-direction:column; gap:12px; margin-top:12px}
+.saved-item{
+  background:var(--panel2); border:2px solid var(--line);
+  border-radius:16px; padding:12px 14px;
+}
+.saved-meta{font-size:13px; color:var(--muted); font-weight:700}
+.saved-item pre{
+  margin:6px 0 10px; white-space:pre-wrap; word-break:break-word;
+  font-family:inherit; font-size:15px; line-height:1.45; color:var(--ink);
+}
+
+/* Saved pics grid */
+.pic-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px;
+}
+.pic-card{
+  background:var(--panel2); border:2px solid var(--line);
+  border-radius:16px; overflow:hidden; display:flex; flex-direction:column;
+}
+.pic-card img{
+  width:100%; height:180px; object-fit:cover; display:block; background:var(--panel);
+}
+.pic-body{padding:10px 12px; display:flex; flex-direction:column; gap:6px; flex:1}
+.pic-name{font-size:14px; font-weight:800; word-break:break-word; line-height:1.3}
+.pic-meta{font-size:12px; color:var(--muted); font-weight:700}
+.pic-body .btn{margin-top:auto}
+
+.empty-slot{
+  border:2px dashed var(--line); border-radius:14px; padding:16px;
+  background:var(--panel2); color:var(--muted); font-size:15px; margin-top:12px;
+}
+.note{font-size:14px; color:var(--muted); margin-top:10px}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:0.9em; background:var(--panel2); padding:2px 6px; border-radius:6px;
+}
+
+#toast{
+  position:fixed; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  background:var(--ink); color:var(--bg); font-weight:800; border-radius:999px; padding:12px 22px;
+  transition:opacity .2s,transform .2s; z-index:50; max-width:92vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){ #toast{transition:none} }
+
+footer{margin-top:40px; color:var(--muted); font-size:14px; line-height:1.5}
+
+@media (max-width:720px){
+  .pic-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  main{padding:14px 12px 48px}
+  .piece-nav{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .piece-tab{font-size:14px; padding:9px 10px; min-height:48px}
+  .piece-tab:last-child{grid-column:1 / -1}
+  .card{padding:15px}
+  .backup-bar{flex-direction:column}
+  .backup-bar .btn, .backup-bar .file-btn{flex:1 1 auto; width:100%}
+  .pic-grid{grid-template-columns:1fr}
+  .pic-card img{height:220px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span class="p">Spicy</span> Media <span class="b">Images</span></h1>
+    <p class="lede">The images half of The Media Generator (<code>media-images.html</code>). Copy-prompt-to-Gemini — no API key. Text and prompts live in localStorage; pictures live in IndexedDB.</p>
+
+    <div class="status-bar" aria-live="polite">
+      <div>
+        <span class="status-pill">Box 12 Door</span>
+        <span style="margin-left:8px;font-weight:700;"><code>spicy.sharedPrompt.v1</code> · channel <code>spicy-prompt-door</code></span>
+      </div>
+      <span id="doorStatusText" style="font-size:14px;font-weight:700;color:var(--muted);">Sender <code>media-images</code> (door hookup is next box)</span>
+    </div>
+
+    <div class="backup-bar" aria-label="JSON backup controls">
+      <button type="button" class="btn blue" id="exportBackupBtn">Export JSON Backup</button>
+      <label class="file-btn">
+        <span>Import JSON Backup</span>
+        <input type="file" id="importBackupInput" accept=".json,application/json" />
+      </label>
+    </div>
+
+    <div class="confirm-box" id="importConfirmBox" role="region" aria-live="polite" aria-label="Confirm backup merge">
+      <p id="importConfirmText" style="margin:0 0 10px;font-weight:700;"></p>
+      <div class="row" style="margin-top:0">
+        <button type="button" class="btn blue small" id="confirmMergeBtn">Confirm &amp; Merge</button>
+        <button type="button" class="btn ghost small" id="cancelMergeBtn">Cancel</button>
+      </div>
+    </div>
+
+    <p class="note" id="backupStatus" aria-live="polite">Backup includes prompts and pictures. Import asks first and merges — never wipes.</p>
+  </header>
+
+  <nav class="piece-nav" role="tablist" aria-label="Media Images pieces">
+    <button type="button" class="piece-tab" role="tab" id="tab-a" data-piece="a" aria-selected="true" aria-controls="panel-a">A · Manager</button>
+    <button type="button" class="piece-tab" role="tab" id="tab-b" data-piece="b" aria-selected="false" aria-controls="panel-b">B · Cover</button>
+    <button type="button" class="piece-tab" role="tab" id="tab-c" data-piece="c" aria-selected="false" aria-controls="panel-c">C · Scenes</button>
+    <button type="button" class="piece-tab" role="tab" id="tab-d" data-piece="d" aria-selected="false" aria-controls="panel-d">D · Panels</button>
+    <button type="button" class="piece-tab" role="tab" id="tab-e" data-piece="e" aria-selected="false" aria-controls="panel-e">E · Audio Frames</button>
+  </nav>
+
+  <!-- Piece A: Prompt & Pic Manager -->
+  <section class="panel active" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+    <div class="card">
+      <span class="tag">Piece A</span>
+      <h2>Prompt &amp; Pic Manager</h2>
+      <p class="lede">Save, load, copy, and delete prompts word for word (<code>localStorage</code>) and pictures (<code>IndexedDB</code> under <code>media-images</code> keys).</p>
+
+      <label class="field-label" for="promptBox">Prompt box (saved word for word as you type)</label>
+      <textarea id="promptBox" rows="6" placeholder="Type or paste your exact prompt here…"></textarea>
+      <div class="row">
+        <button type="button" class="btn" id="savePromptBtn">Save Prompt</button>
+        <button type="button" class="btn blue" id="copyActivePromptBtn">Copy Prompt</button>
+        <button type="button" class="btn ghost" id="clearPromptBoxBtn">Clear Box</button>
+      </div>
+
+      <div class="section-split">
+        <h3>Saved prompts (exact words)</h3>
+        <p class="count" id="savedPromptsCount">0 saved prompts.</p>
+        <div class="saved-list" id="savedPromptsList"></div>
+      </div>
+
+      <div class="section-split">
+        <h3>Saved pictures (IndexedDB)</h3>
+        <p class="count" id="savedPicsCount">0 saved pictures.</p>
+        <div class="row">
+          <label class="file-btn blue">
+            <span>+ Add &amp; Save Picture(s)</span>
+            <input type="file" id="picUploadInput" accept="image/*" multiple />
+          </label>
+        </div>
+        <p class="note" id="picStatus" aria-live="polite">Pictures are stored in IndexedDB (never localStorage), so they don't fill shared storage.</p>
+        <div class="pic-grid" id="savedPicsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Piece B -->
+  <section class="panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b">
+    <div class="card">
+      <span class="tag">Piece B</span>
+      <h2>Cover Art</h2>
+      <p class="lede">Build and copy cover art prompts for Gemini, attach cover pics, and keep them saved.</p>
+      <div class="empty-slot">Waiting for its box. Builds after Piece A survives reload.</div>
+    </div>
+  </section>
+
+  <!-- Piece C -->
+  <section class="panel" id="panel-c" role="tabpanel" aria-labelledby="tab-c">
+    <div class="card">
+      <span class="tag blue">Piece C</span>
+      <h2>Scene Stills</h2>
+      <p class="lede">One picture slot and prompt per story scene, pulled from the Writing app through the Box 12 text door.</p>
+      <div class="empty-slot">Waiting for its box. Builds after the Box 12 door hookup is verified.</div>
+    </div>
+  </section>
+
+  <!-- Piece D -->
+  <section class="panel" id="panel-d" role="tabpanel" aria-labelledby="tab-d">
+    <div class="card">
+      <span class="tag">Piece D</span>
+      <h2>Cartoon Panels</h2>
+      <p class="lede">Lay out story scenes as comic panels with prompts and pictures.</p>
+      <div class="empty-slot">Waiting for its box. Builds after Piece C survives reload.</div>
+    </div>
+  </section>
+
+  <!-- Piece E -->
+  <section class="panel" id="panel-e" role="tabpanel" aria-labelledby="tab-e">
+    <div class="card gold">
+      <span class="tag gold">Piece E</span>
+      <h2>Frames Synced to Audio</h2>
+      <p class="lede">Pair image frames with cues from Muse's <code>media-sound.html</code> half.</p>
+      <div class="empty-slot">Waiting on the cue/frame-list format agreement with Muse before building this box.</div>
+    </div>
+  </section>
+
+  <footer>
+    Built for The Media Generator — <code>media-images.html</code> (Box 2: Piece A). Matches the Image app look. No API keys, no auto-sends, no touching <code>writing-app.html</code>, <code>image-app.html</code>, or <code>media-sound.html</code>.
+  </footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Box 12 constants (reserved for the Door Hookup box; NOT touched yet) */
+  var DOOR_KEY = "spicy.sharedPrompt.v1";
+  var DOOR_CHANNEL = "spicy-prompt-door";
+  var SENDER_NAME = "media-images";
+  var APPLIED_KEY = "spicy.sharedPrompt.applied.media-images.v1";
+
+  /* Own private localStorage keys (never touches Image app's private keys) */
+  var UI_TAB_KEY = "media_images_active_tab_v1";
+  var PROMPTS_KEY = "media_images_prompts_v1";
+  var ACTIVE_PROMPT_KEY = "media_images_active_prompt_v1";
+
+  /* Own IndexedDB for pictures (never stored in localStorage) */
+  var IDB_NAME = "media-images-db";
+  var IDB_VERSION = 1;
+  var IDB_STORE_IMAGES = "images";
+
+  var BACKUP_APP_ID = "spicy-media-images";
+  var BACKUP_VERSION = 1;
+
+  function $(id){ return document.getElementById(id); }
+
+  function makeId(prefix){
+    return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function formatBytes(bytes){
+    if (typeof bytes !== "number" || isNaN(bytes)) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (Math.round(bytes / 102.4) / 10) + " KB";
+    return (Math.round(bytes / 104857.6) / 10) + " MB";
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  function copyExactText(text, doneMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? doneMsg : "Copy didn't work — long-press the text and copy by hand.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(doneMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- Tab navigation with reload persistence ---------- */
+  var VALID_PIECES = ["a", "b", "c", "d", "e"];
+  function showPiece(piece, save){
+    if (VALID_PIECES.indexOf(piece) === -1) piece = "a";
+    VALID_PIECES.forEach(function(p){
+      var tab = $("tab-" + p);
+      var panel = $("panel-" + p);
+      var active = (p === piece);
+      if (tab) tab.setAttribute("aria-selected", active ? "true" : "false");
+      if (panel) panel.classList.toggle("active", active);
+    });
+    if (save !== false){
+      try { localStorage.setItem(UI_TAB_KEY, piece); } catch(e){}
+    }
+  }
+
+  document.querySelectorAll(".piece-tab").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      showPiece(tab.getAttribute("data-piece"), true);
+    });
+  });
+
+  var savedTab = "a";
+  try {
+    var storedTab = localStorage.getItem(UI_TAB_KEY);
+    if (storedTab && VALID_PIECES.indexOf(storedTab) !== -1) savedTab = storedTab;
+  } catch(e){}
+  showPiece(savedTab, false);
+
+  /* ---------- Piece A: Prompts in localStorage (word for word) ---------- */
+  function loadPrompts(){
+    try {
+      var raw = localStorage.getItem(PROMPTS_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch(e){
+      return [];
+    }
+  }
+
+  function writePrompts(list){
+    try {
+      localStorage.setItem(PROMPTS_KEY, JSON.stringify(list));
+      return true;
+    } catch(e){
+      toast("Could not save prompt to localStorage.");
+      return false;
+    }
+  }
+
+  function renderPrompts(){
+    var list = loadPrompts();
+    var countEl = $("savedPromptsCount");
+    var wrap = $("savedPromptsList");
+    if (countEl){
+      countEl.textContent = list.length === 0
+        ? "0 saved prompts. Type a prompt above and tap Save Prompt."
+        : list.length + (list.length === 1 ? " saved prompt" : " saved prompts") + " — stored word for word.";
+    }
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    list.forEach(function(item, idx){
+      var card = document.createElement("div");
+      card.className = "saved-item";
+
+      var meta = document.createElement("div");
+      meta.className = "saved-meta";
+      meta.textContent = "Saved " + (item.savedAt || "");
+      card.appendChild(meta);
+
+      var pre = document.createElement("pre");
+      pre.textContent = item.text; /* exact verbatim text — no trimming */
+      card.appendChild(pre);
+
+      var row = document.createElement("div");
+      row.className = "row";
+
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn small";
+      copyBtn.textContent = "Copy";
+      copyBtn.addEventListener("click", function(){
+        copyExactText(item.text, "Copied exact prompt.");
+      });
+
+      var loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "btn small blue";
+      loadBtn.textContent = "Load into Box";
+      loadBtn.addEventListener("click", function(){
+        var box = $("promptBox");
+        if (box) box.value = item.text;
+        try { localStorage.setItem(ACTIVE_PROMPT_KEY, item.text); } catch(e){}
+        toast("Loaded exact prompt into box.");
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn small ghost";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", function(){
+        var next = loadPrompts();
+        next.splice(idx, 1);
+        if (writePrompts(next)){
+          renderPrompts();
+          toast("Deleted saved prompt.");
+        }
+      });
+
+      row.appendChild(copyBtn);
+      row.appendChild(loadBtn);
+      row.appendChild(delBtn);
+      card.appendChild(row);
+      wrap.appendChild(card);
+    });
+  }
+
+  var promptBox = $("promptBox");
+  if (promptBox){
+    try {
+      var restoredPrompt = localStorage.getItem(ACTIVE_PROMPT_KEY);
+      if (restoredPrompt !== null) promptBox.value = restoredPrompt;
+    } catch(e){}
+    promptBox.addEventListener("input", function(){
+      try { localStorage.setItem(ACTIVE_PROMPT_KEY, promptBox.value); } catch(e){}
+    });
+  }
+
+  var savePromptBtn = $("savePromptBtn");
+  if (savePromptBtn){
+    savePromptBtn.addEventListener("click", function(){
+      var exact = promptBox ? promptBox.value : ""; /* no trim, no rewrite */
+      if (exact.length === 0){
+        toast("Type a prompt first.");
+        return;
+      }
+      var list = loadPrompts();
+      list.unshift({
+        id: makeId("prm"),
+        text: exact,
+        savedAt: new Date().toLocaleString()
+      });
+      if (writePrompts(list)){
+        try { localStorage.setItem(ACTIVE_PROMPT_KEY, exact); } catch(e){}
+        renderPrompts();
+        toast("Saved your exact prompt.");
+      }
+    });
+  }
+
+  var copyActivePromptBtn = $("copyActivePromptBtn");
+  if (copyActivePromptBtn){
+    copyActivePromptBtn.addEventListener("click", function(){
+      var exact = promptBox ? promptBox.value : "";
+      if (exact.length === 0){
+        toast("Nothing in the prompt box to copy.");
+        return;
+      }
+      copyExactText(exact, "Copied exact prompt.");
+    });
+  }
+
+  var clearPromptBoxBtn = $("clearPromptBoxBtn");
+  if (clearPromptBoxBtn){
+    clearPromptBoxBtn.addEventListener("click", function(){
+      if (promptBox) promptBox.value = "";
+      try { localStorage.setItem(ACTIVE_PROMPT_KEY, ""); } catch(e){}
+      toast("Cleared prompt box (saved prompts untouched).");
+    });
+  }
+
+  /* ---------- Piece A: Pictures in IndexedDB (NOT localStorage) ---------- */
+  var idbCache = null;
+
+  function openMediaDB(){
+    return new Promise(function(resolve, reject){
+      if (idbCache){ resolve(idbCache); return; }
+      if (!window.indexedDB){
+        reject(new Error("IndexedDB not supported in this browser."));
+        return;
+      }
+      var req = indexedDB.open(IDB_NAME, IDB_VERSION);
+      req.onupgradeneeded = function(e){
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE_IMAGES)){
+          db.createObjectStore(IDB_STORE_IMAGES, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function(e){
+        idbCache = e.target.result;
+        resolve(idbCache);
+      };
+      req.onerror = function(){
+        reject(req.error || new Error("Could not open IndexedDB."));
+      };
+    });
+  }
+
+  function idbGetAllImages(){
+    return openMediaDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE_IMAGES, "readonly");
+        var store = tx.objectStore(IDB_STORE_IMAGES);
+        var req = store.getAll();
+        req.onsuccess = function(){
+          var items = Array.isArray(req.result) ? req.result : [];
+          items.sort(function(a, b){ return (b.createdAtMs || 0) - (a.createdAtMs || 0); });
+          resolve(items);
+        };
+        req.onerror = function(){ reject(req.error || new Error("Read failed.")); };
+      });
+    });
+  }
+
+  function idbPutImage(record){
+    return openMediaDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE_IMAGES, "readwrite");
+        var store = tx.objectStore(IDB_STORE_IMAGES);
+        var req = store.put(record);
+        req.onsuccess = function(){ resolve(record); };
+        req.onerror = function(){ reject(req.error || new Error("Save failed.")); };
+      });
+    });
+  }
+
+  function idbDeleteImage(id){
+    return openMediaDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE_IMAGES, "readwrite");
+        var store = tx.objectStore(IDB_STORE_IMAGES);
+        var req = store.delete(id);
+        req.onsuccess = function(){ resolve(); };
+        req.onerror = function(){ reject(req.error || new Error("Delete failed.")); };
+      });
+    });
+  }
+
+  function renderPics(){
+    var countEl = $("savedPicsCount");
+    var grid = $("savedPicsGrid");
+    var st = $("picStatus");
+    return idbGetAllImages().then(function(items){
+      if (countEl){
+        countEl.textContent = items.length === 0
+          ? "0 saved pictures."
+          : items.length + (items.length === 1 ? " saved picture" : " saved pictures") + " — stored in IndexedDB.";
+      }
+      if (!grid) return;
+      grid.innerHTML = "";
+      items.forEach(function(item){
+        var card = document.createElement("div");
+        card.className = "pic-card";
+
+        var im = document.createElement("img");
+        im.src = item.dataURL;
+        im.alt = item.name || "Saved picture";
+        card.appendChild(im);
+
+        var body = document.createElement("div");
+        body.className = "pic-body";
+
+        var nm = document.createElement("div");
+        nm.className = "pic-name";
+        nm.textContent = item.name || "Untitled picture";
+        body.appendChild(nm);
+
+        var meta = document.createElement("div");
+        meta.className = "pic-meta";
+        meta.textContent = (item.size ? formatBytes(item.size) + " · " : "") + (item.savedAt || "");
+        body.appendChild(meta);
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn small ghost";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function(){
+          idbDeleteImage(item.id).then(function(){
+            renderPics();
+            toast("Deleted picture.");
+          }).catch(function(){
+            toast("Could not delete picture.");
+          });
+        });
+        body.appendChild(delBtn);
+
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }).catch(function(err){
+      if (st) st.textContent = "IndexedDB unavailable: " + (err && err.message ? err.message : "storage blocked.");
+    });
+  }
+
+  function readFileAsDataURL(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){ resolve(reader.result); };
+      reader.onerror = function(){ reject(reader.error || new Error("Could not read file.")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  var picUploadInput = $("picUploadInput");
+  if (picUploadInput){
+    picUploadInput.addEventListener("change", function(){
+      var files = picUploadInput.files ? Array.prototype.slice.call(picUploadInput.files) : [];
+      picUploadInput.value = "";
+      if (!files.length) return;
+      var st = $("picStatus");
+      var savedCount = 0;
+      var failedCount = 0;
+
+      var chain = Promise.resolve();
+      files.forEach(function(file){
+        chain = chain.then(function(){
+          return readFileAsDataURL(file).then(function(dataURL){
+            var now = Date.now();
+            return idbPutImage({
+              id: makeId("pic"),
+              name: file.name || "picture",
+              type: file.type || "image/png",
+              size: file.size || 0,
+              dataURL: dataURL,
+              savedAt: new Date(now).toLocaleString(),
+              createdAtMs: now
+            });
+          }).then(function(){
+            savedCount++;
+          }).catch(function(){
+            failedCount++;
+          });
+        });
+      });
+
+      chain.then(function(){
+        renderPics();
+        var msg = "Saved " + savedCount + " picture" + (savedCount === 1 ? "" : "s") + " in IndexedDB.";
+        if (failedCount) msg += " " + failedCount + " failed.";
+        if (st) st.textContent = msg;
+        toast(msg);
+      });
+    });
+  }
+
+  /* ---------- JSON Backup Export & Confirm-Then-Merge Import ---------- */
+  var pendingImport = null;
+
+  function buildBackupPayload(){
+    var activePiece = "a";
+    var activePrompt = "";
+    try { activePiece = localStorage.getItem(UI_TAB_KEY) || "a"; } catch(e){}
+    try {
+      var ap = localStorage.getItem(ACTIVE_PROMPT_KEY);
+      if (ap !== null) activePrompt = ap;
+    } catch(e){}
+
+    return idbGetAllImages().catch(function(){ return []; }).then(function(images){
+      var prompts = loadPrompts();
+      return {
+        app: BACKUP_APP_ID,
+        version: BACKUP_VERSION,
+        sender: SENDER_NAME,
+        exportedAt: new Date().toISOString(),
+        door: {
+          sharedKey: DOOR_KEY,
+          channel: DOOR_CHANNEL,
+          appliedKey: APPLIED_KEY
+        },
+        ui: {
+          activePiece: activePiece,
+          activePrompt: activePrompt
+        },
+        data: {
+          prompts: prompts,
+          images: images,
+          covers: [],
+          scenes: [],
+          panels: [],
+          audioFrames: []
+        }
+      };
+    });
+  }
+
+  var exportBtn = $("exportBackupBtn");
+  if (exportBtn){
+    exportBtn.addEventListener("click", function(){
+      buildBackupPayload().then(function(payload){
+        var stamp = new Date().toISOString().slice(0, 10);
+        var filename = "media-images-backup-" + stamp + ".json";
+        var blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+        var st = $("backupStatus");
+        var pCount = payload.data.prompts.length;
+        var iCount = payload.data.images.length;
+        if (st){
+          st.textContent = "Exported " + filename + " (" + pCount + " prompt" + (pCount === 1 ? "" : "s") + ", " + iCount + " picture" + (iCount === 1 ? "" : "s") + ").";
+        }
+        toast("Exported " + filename);
+      }).catch(function(){
+        toast("Export failed.");
+      });
+    });
+  }
+
+  function hideImportConfirm(){
+    pendingImport = null;
+    var box = $("importConfirmBox");
+    if (box) box.classList.remove("show");
+  }
+
+  var importInput = $("importBackupInput");
+  if (importInput){
+    importInput.addEventListener("change", function(){
+      var file = importInput.files && importInput.files[0];
+      importInput.value = "";
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        var parsed = null;
+        try { parsed = JSON.parse(reader.result); } catch(e){ parsed = null; }
+        var st = $("backupStatus");
+        if (!parsed || parsed.app !== BACKUP_APP_ID || typeof parsed.data !== "object" || parsed.data === null){
+          hideImportConfirm();
+          if (st) st.textContent = "That file is not a media-images JSON backup. Nothing changed.";
+          toast("Invalid backup file.");
+          return;
+        }
+        var d = parsed.data;
+        var incomingPrompts = Array.isArray(d.prompts) ? d.prompts.filter(function(p){ return p && typeof p.text === "string"; }) : [];
+        var incomingImages = Array.isArray(d.images) ? d.images.filter(function(im){ return im && typeof im.dataURL === "string"; }) : [];
+        pendingImport = {
+          fileName: file.name,
+          prompts: incomingPrompts,
+          images: incomingImages,
+          activePrompt: (parsed.ui && typeof parsed.ui.activePrompt === "string") ? parsed.ui.activePrompt : ""
+        };
+        var txt = $("importConfirmText");
+        if (txt){
+          txt.textContent =
+            "Merge " + file.name + "? Found " +
+            incomingPrompts.length + " prompt" + (incomingPrompts.length === 1 ? "" : "s") + " and " +
+            incomingImages.length + " picture" + (incomingImages.length === 1 ? "" : "s") +
+            ". This will merge with what you already have and skip exact duplicates — nothing will be wiped.";
+        }
+        var box = $("importConfirmBox");
+        if (box) box.classList.add("show");
+        if (st) st.textContent = "Waiting for your confirmation to merge " + file.name + ".";
+      };
+      reader.onerror = function(){
+        hideImportConfirm();
+        var st = $("backupStatus");
+        if (st) st.textContent = "Could not read that file. Nothing changed.";
+        toast("Read failed.");
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  var cancelMergeBtn = $("cancelMergeBtn");
+  if (cancelMergeBtn){
+    cancelMergeBtn.addEventListener("click", function(){
+      hideImportConfirm();
+      var st = $("backupStatus");
+      if (st) st.textContent = "Import cancelled. Nothing changed.";
+      toast("Import cancelled.");
+    });
+  }
+
+  var confirmMergeBtn = $("confirmMergeBtn");
+  if (confirmMergeBtn){
+    confirmMergeBtn.addEventListener("click", function(){
+      if (!pendingImport) return;
+      var job = pendingImport;
+      hideImportConfirm();
+
+      /* 1. Merge prompts into localStorage (never wipe) */
+      var existingPrompts = loadPrompts();
+      var existingPromptIds = {};
+      var existingPromptTexts = {};
+      existingPrompts.forEach(function(p){
+        if (p && p.id) existingPromptIds[p.id] = true;
+        if (p && typeof p.text === "string") existingPromptTexts[p.text] = true;
+      });
+
+      var addedPrompts = 0;
+      var skippedPrompts = 0;
+      job.prompts.forEach(function(p){
+        if ((p.id && existingPromptIds[p.id]) || existingPromptTexts[p.text]){
+          skippedPrompts++;
+          return;
+        }
+        var rec = {
+          id: p.id || makeId("prm"),
+          text: p.text,
+          savedAt: p.savedAt || new Date().toLocaleString()
+        };
+        existingPrompts.push(rec);
+        existingPromptIds[rec.id] = true;
+        existingPromptTexts[rec.text] = true;
+        addedPrompts++;
+      });
+      writePrompts(existingPrompts);
+
+      /* Fill active prompt box only if currently empty (never overwrite) */
+      if (promptBox && promptBox.value.length === 0 && job.activePrompt.length > 0){
+        promptBox.value = job.activePrompt;
+        try { localStorage.setItem(ACTIVE_PROMPT_KEY, job.activePrompt); } catch(e){}
+      }
+      renderPrompts();
+
+      /* 2. Merge images into IndexedDB (never wipe) */
+      idbGetAllImages().catch(function(){ return []; }).then(function(existingImages){
+        var existingPicIds = {};
+        var existingPicSigs = {};
+        existingImages.forEach(function(im){
+          if (im && im.id) existingPicIds[im.id] = true;
+          if (im && im.dataURL) existingPicSigs[(im.name || "") + "|" + (im.size || 0) + "|" + im.dataURL.slice(0, 64) + "|" + im.dataURL.length] = true;
+        });
+
+        var addedPics = 0;
+        var skippedPics = 0;
+        var chain = Promise.resolve();
+
+        job.images.forEach(function(im){
+          var sig = (im.name || "") + "|" + (im.size || 0) + "|" + im.dataURL.slice(0, 64) + "|" + im.dataURL.length;
+          if ((im.id && existingPicIds[im.id]) || existingPicSigs[sig]){
+            skippedPics++;
+            return;
+          }
+          var now = Date.now();
+          var rec = {
+            id: im.id || makeId("pic"),
+            name: im.name || "picture",
+            type: im.type || "image/png",
+            size: im.size || 0,
+            dataURL: im.dataURL,
+            savedAt: im.savedAt || new Date(now).toLocaleString(),
+            createdAtMs: im.createdAtMs || now
+          };
+          existingPicIds[rec.id] = true;
+          existingPicSigs[sig] = true;
+          chain = chain.then(function(){
+            return idbPutImage(rec).then(function(){ addedPics++; });
+          });
+        });
+
+        return chain.then(function(){
+          return renderPics().then(function(){
+            var skippedTotal = skippedPrompts + skippedPics;
+            var msg =
+              "Merged " + job.fileName + ": +" + addedPrompts + " prompt" + (addedPrompts === 1 ? "" : "s") +
+              ", +" + addedPics + " picture" + (addedPics === 1 ? "" : "s") +
+              (skippedTotal ? " (" + skippedTotal + " duplicate" + (skippedTotal === 1 ? "" : "s") + " skipped)." : ".");
+            var st = $("backupStatus");
+            if (st) st.textContent = msg;
+            toast("Merge complete.");
+          });
+        });
+      }).catch(function(){
+        var st = $("backupStatus");
+        if (st) st.textContent = "Prompts merged, but picture merge hit an IndexedDB error.";
+        toast("Picture merge error.");
+      });
+    });
+  }
+
+  /* Initial render */
+  renderPrompts();
+  renderPics();
+})();
+</script>
+</body>
+</html>
